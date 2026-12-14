@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>TRAWL</title>
+<link rel="icon" href="icons/icon-32.png">
+<link rel="stylesheet" href="feed.css">
+<script type="module" src="feed.js"></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="icon-trending" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></symbol>
+  <symbol id="icon-popular" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.300l1.200-6.300L3 9.600l6.300-.8z"/></symbol>
+  <symbol id="icon-random" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+  <symbol id="icon-spotlight" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+  <symbol id="icon-feeds" viewBox="0 0 24 24"><path d="M4 5h16v10H10l-4 4v-4H4zM8 9h8M8 12h5"/></symbol>
+  <symbol id="icon-channels" viewBox="0 0 24 24"><path d="M4 10v4h3l8 5V5L7 10zM18.500 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="icon-guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.600 2.200c-.8.400-1.100.900-1.100 1.800M12 16.800v.1"/></symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="icon-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="icon-external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></symbol>
+  <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
+  <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+</svg>
+
+<progress id="bar" max="1" value="0" aria-label="Loading posts" hidden></progress>
+
+<nav class="rail" aria-label="Main">
+  <a class="logo" href="#trending" title="TRAWL: go to Trending"><img src="icons/icon-48.png" alt="TRAWL home"></a>
+  <a class="rail-item" id="rail-feeds" href="#trending"><svg class="icon" aria-hidden="true"><use href="#icon-feeds"/></svg><span>Feeds</span></a>
+  <a class="rail-item" href="#search"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><span>Search</span></a>
+  <a class="rail-item" href="#channels"><svg class="icon" aria-hidden="true"><use href="#icon-channels"/></svg><span>Channels</span></a>
+  <button type="button" class="rail-item last" id="open-guide"><svg class="icon" aria-hidden="true"><use href="#icon-guide"/></svg><span>Guide</span></button>
+  <a class="rail-item" href="#settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg><span>Settings</span></a>
+</nav>
+
+<aside class="sidebar" aria-label="Channels">
+  <form id="side-search" role="search"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><input type="text" id="side-query" placeholder="Find a channel" aria-label="Find a channel" autocomplete="off"></form>
+  <div class="folders" aria-label="Lists"><div id="folders"></div><button type="button" id="add-list" title="New list" aria-label="New list"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button></div>
+  <div id="chats"></div>
+  <div class="scrape-bar">
+    <div class="progress-text"><span id="progress" role="status"></span><span id="keep-open" hidden>Keep this tab open</span></div>
+    <button type="button" id="stop" hidden>Stop</button>
+    <button type="button" id="scrape" class="primary" title="Loads what your channels have posted since last time">Get new posts</button>
+  </div>
+</aside>
+
+<div class="pane">
+<div class="notice" id="notice" hidden><span id="notice-text"></span><span class="controls"><button type="button" id="notice-undo" hidden>Undo</button><button type="button" id="notice-close">Dismiss</button></span></div>
+
+<!-- Trending, Popular, Random, Spotlight, Search and single channels -->
+<main id="feed-view" hidden>
+  <header class="topbar">
+    <a class="to-chats" href="#" aria-label="Back to the list"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></a>
+    <a id="back" href="#trending" aria-label="Back to Trending" hidden><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></a>
+    <nav id="tabs" aria-label="Feeds">
+      <a href="#trending">Trending</a>
+      <a href="#popular">Popular</a>
+      <a href="#random">Random</a>
+      <a href="#spotlight">Spotlight</a>
+    </nav>
+    <span id="picture"></span>
+    <div class="topbar-text">
+      <h1 id="title"></h1>
+      <p id="subtitle" role="status"></p>
+    </div>
+    <a class="button" id="open-channel" target="_blank" rel="noopener noreferrer" aria-label="Open in Telegram" title="Open in Telegram" hidden><svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg><span>Open in Telegram</span></a>
+    <button type="button" id="csv" aria-label="Download CSV" title="Download CSV"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg><span>Download CSV</span></button>
+  </header>
+  <div class="toolbar controls">
+    <form id="search-form" hidden>
+      <div class="add-row">
+        <input type="text" id="query" placeholder='Search your saved posts. Put "exact phrases" in quotes' aria-label="Search your saved posts" autocomplete="off">
+        <button type="submit" class="primary">Search</button>
+      </div>
+      <details>
+        <summary>Options</summary>
+        <div class="controls">
+          <select id="match" aria-label="Which words must match">
+            <option value="all">All words must appear</option>
+            <option value="any">Any of the words</option>
+          </select>
+          <select id="order" aria-label="Order">
+            <option value="oldest">Oldest first</option>
+            <option value="views">Most viewed first</option>
+          </select>
+          <input type="text" id="exclude" placeholder="Leave out posts containing…" aria-label="Leave out posts containing" autocomplete="off">
+        </div>
+      </details>
+    </form>
+    <span class="controls" id="period">
+      <label id="hours-label"><span id="hours-text">Show the last</span> <select id="hours"></select></label>
+      <button type="button" id="remove-period" hidden>Remove this period</button>
+      <label id="min-channels-label" hidden>Mentioned by at least <input type="number" id="min-channels" min="1" max="999"> channels</label>
+      <label id="per-channel-label" hidden>Posts per channel <input type="number" id="per-channel" min="1" max="20"></label>
+    </span>
+    <input type="text" id="filter" placeholder="Search these posts" aria-label="Search these posts">
+    <a class="button" id="ignored-words" href="#words" hidden>Ignored words</a>
+    <button type="button" id="shuffle" hidden>Shuffle</button>
+    <span id="view" role="group" aria-label="Post size">
+      <button type="button" data-view="short" title="One short row per post">Short</button>
+      <button type="button" data-view="medium" title="Long texts and big pictures are shortened">Medium</button>
+      <button type="button" data-view="full" title="Everything: whole texts and uncropped pictures">Full</button>
+    </span>
+    <form class="controls" id="custom-period" hidden>
+      <span>New period:</span>
+      <input type="number" id="custom-amount" min="1" max="999" value="2" required aria-label="Length of the period">
+      <select id="custom-unit" aria-label="Unit">
+        <option value="24">days</option>
+        <option value="1">hours</option>
+        <option value="168">weeks</option>
+      </select>
+      <button type="submit">Add</button>
+      <button type="button" id="custom-cancel">Cancel</button>
+    </form>
+  </div>
+  <div class="scroll" id="scroll">
+    <div class="column">
+      <p class="service" id="subtitle-below" aria-hidden="true"></p>
+      <p class="service" id="description"></p>
+      <p class="service" id="warning" hidden></p>
+      <p class="more"><button type="button" id="older" hidden>Show older posts</button></p>
+      <div id="feed"></div>
+      <p class="service" id="empty" hidden></p>
+      <p class="more"><button type="button" id="more" hidden>Show more</button></p>
+    </div>
+  </div>
+</main>
+
+<main id="channels-view" hidden>
+  <header class="topbar"><a class="to-chats" href="#" aria-label="Back to the list"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></a><div class="topbar-text"><h1>Channels</h1></div></header>
+  <div class="scroll"><div class="column">
+  <section class="panel welcome" id="welcome" hidden>
+    <h2>Welcome to TRAWL</h2>
+    <p>Follow public Telegram channels in one feed. Three steps to get started:</p>
+    <ol>
+      <li id="welcome-add"><b>Add your channels.</b> Paste them in below, one per line, and click Add.</li>
+      <li id="welcome-load"><b>Get their posts.</b> The first time loads the past week, so a long list takes a while. Keep this tab open. <button type="button" id="welcome-get" class="primary" hidden>Get new posts</button></li>
+      <li><b>Start reading.</b> Your feeds open when it is done.</li>
+    </ol>
+  </section>
+  <section class="panel" id="add-channels">
+    <h3>Add channels</h3>
+    <form class="add-row"><textarea id="channels" rows="3" spellcheck="false" aria-label="Channels to add" placeholder="somechannel&#10;@otherchannel&#10;https://t.me/thirdchannel"></textarea><button type="submit" class="primary">Add</button></form>
+    <p class="hint">Public channels only, one per line. Names, @names and t.me links all work, and so does a pasted CSV.</p>
+    <p class="hint" id="channels-message" role="status"></p>
+  </section>
+
+  <section class="panel" id="audit-panel" hidden>
+    <h3>Channels that need a look</h3>
+    <div id="audit"></div>
+  </section>
+
+  <section class="panel">
+    <label for="list-name">List name</label>
+    <input type="text" id="list-name" maxlength="60" autocomplete="off">
+    <div class="list-head"><h4 id="channel-count"></h4><button type="button" id="download-list">Download as CSV</button></div>
+    <div id="channel-list"></div>
+    <button type="button" id="delete-list" class="danger">Delete this list</button>
+  </section>
+
+  <section class="panel" id="suggested">
+    <h3>Suggested channels</h3>
+    <p class="hint">Channels that yours forward posts from, and that are not on this list yet. Click one to look at it before you add it.</p>
+    <div class="controls">
+      <label>Forwarded by at least <input type="number" id="min-sources" min="1" max="999" value="2"> of your channels</label>
+      <button type="button" id="add-all">Add all shown</button>
+    </div>
+    <div id="candidates"></div>
+    <label for="ignored">Never suggest these, one per line</label>
+    <textarea id="ignored" rows="3" spellcheck="false"></textarea>
+  </section>
+  </div></div>
+</main>
+
+<main id="words-view" hidden>
+  <header class="topbar"><a class="back" href="#trending" aria-label="Back to Trending"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></a><div class="topbar-text"><h1>Ignored words</h1></div></header>
+  <div class="scroll"><div class="column">
+  <section class="panel" id="words">
+    <h3>Keep these words out of Trending</h3>
+    <p class="hint">For common words that are not news, such as “breaking”. This only blocks the word itself: the story can still show up under another one, and no posts are hidden.</p>
+    <form class="add-row"><textarea rows="1" id="new-words" placeholder="For example: breaking" aria-label="Words to ignore"></textarea><button type="submit" class="primary">Add</button></form>
+    <p class="hint">Paste a list to add several at once, one per line.</p>
+    <div class="list-head"><h4>Your words</h4><button type="button" id="copy-words">Copy list</button></div>
+    <div class="chips" id="own-words"></div>
+    <details>
+      <summary>Built-in English words</summary>
+      <p class="hint" id="built-in-words"></p>
+    </details>
+  </section>
+  </div></div>
+</main>
+
+<main id="settings-view" hidden>
+  <header class="topbar"><a class="to-chats" href="#" aria-label="Back to the list"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></a><div class="topbar-text"><h1>Settings</h1></div></header>
+  <div class="scroll"><div class="column">
+  <section class="panel">
+    <h3>Images and videos</h3>
+    <label class="check"><input type="checkbox" id="show-media"> Show them automatically. If this is off, each post has a button to show them.</label>
+  </section>
+  <section class="panel">
+    <h3>Saved posts</h3>
+    <p class="hint" id="storage"></p>
+    <button type="button" id="delete-posts" class="danger">Delete all saved posts</button>
+  </section>
+  <section class="panel" id="contact">
+    <h3>Request a feature</h3>
+    <p>Email <a id="email"></a></p>
+  </section>
+  </div></div>
+</main>
+</div>
+
+<div id="guide-ring" aria-hidden="true" hidden></div>
+<section id="guide" role="dialog" aria-labelledby="guide-title" hidden>
+  <p class="hint" id="guide-step"></p>
+  <h2 id="guide-title" tabindex="-1"></h2>
+  <p id="guide-text"></p>
+  <div class="controls"><button type="button" id="guide-close">Close</button><button type="button" id="guide-back">Back</button><button type="button" id="guide-next" class="primary">Next</button></div>
+</section>
+
+<dialog id="photo-dialog" aria-label="Photo"><img id="photo" alt="" referrerpolicy="no-referrer"></dialog>
+</body>
+</html>

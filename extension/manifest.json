@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "TRAWL: Feed Reader for Telegram",
+  "short_name": "TRAWL",
+  "version": "0.9.3",
+  "description": "Follow public Telegram channels in one feed, with trending topics and search. Unofficial; no account needed.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "minimum_chrome_version": "116",
+  "action": {
+    "default_title": "Open TRAWL",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://t.me/*"
+  ]
+}
