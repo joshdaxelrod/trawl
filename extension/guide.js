@@ -5,11 +5,11 @@ import * as settings from "./settings.js";
 
 const STEPS = [
   { page: "channels", target: "#add-channels", title: "Add channels", text: "Paste in public Telegram channels, one per line." },
-  { page: "channels", inSidebar: true, target: "#scrape", title: "Get new posts", text: "Click this whenever you want to catch up. The first time loads the past week, so it can take a few minutes. After that it only loads what is new." },
+  { page: "channels", inSidebar: true, target: ".scrape-bar", title: "Get new posts", text: "Choose how far back to go, then click this. The first time can take a few minutes. After that it only loads what is new." },
   { page: "trending", target: '#tabs a[href="#trending"]', title: "Trending", text: "What more of your channels are mentioning today than usual." },
   { page: "trending", target: "#ignored-words", title: "Ignored words", text: "If a topic is just a common word, click Ignore under it. Your ignored words are here." },
   { page: "popular", target: "#tabs", title: "Popular, Random and Spotlight", text: "The most-viewed posts, a random mix, and each channel’s own top post." },
-  { page: "channels", target: "#suggested", title: "Suggested channels", text: "Channels that yours forward posts from." },
+  { page: "suggested", target: "#suggested-page", title: "Suggested channels", text: "Channels that yours forward posts from." },
 ];
 export const READING = 2; // the first step after the posts are in
 

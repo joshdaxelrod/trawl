@@ -1,6 +1,6 @@
-# TRAWL: Feed Reader for Telegram
+# TRAWL
 
-*Telegram Reader And WatchList, a Chrome extension*
+**T**elegram **R**eader **A**nd **W**atch**L**ist, an unofficial Chrome extension
 
 Turns a list of public Telegram channels into one feed: what is trending, what
 is popular, and who posted what first. No Telegram account, Terminal or Python
@@ -27,7 +27,8 @@ The **Guide** button walks you through all of this in the extension itself.
 1. Under **Channels**, paste in your channels and click **Add**. You can keep
    several lists; they appear as tabs above your channels.
 2. Click **Get new posts** and keep the tab open until it finishes. The first time
-   loads the past week and can take a while with a long list. After that, only
+   can take a while with a long list. **How far back**, above the button, sets
+   the time frame: 1 day up to 90 days, or since any date. After that, only
    newer posts are loaded.
 3. Click a channel to read it like a chat, or browse the **Feeds**:
    - **Trending**: names, nouns and phrases that at least three times as many
@@ -46,7 +47,7 @@ To drop a word from Trending, click **Ignore** under it. **Ignored words**, on t
 Trending page, has the whole list, where you can add words or take them off again. This only affects Trending; your
 posts all stay in the other feeds.
 
-**Suggested channels**, under Channels, lists the ones yours forward posts from.
+**Suggested**, a tab under Channels, lists the ones yours forward posts from.
 
 ## Good to know
 
@@ -59,13 +60,15 @@ posts all stay in the other feeds.
 - Trending was tested on German and English channels. It only recognises Latin
   letters, so it stays empty for Russian or Arabic posts, for example. The other
   pages work for every script.
-- Trending needs a few days of earlier posts to compare with. Getting new posts
-  loads the past week by itself.
+- Trending needs a few days of earlier posts to compare with, so load at least the
+  past week if you use it.
+- Going back months is slow with many channels, and very busy channels may stop
+  before the date you chose. TRAWL tells you which ones.
 - Getting new posts every few hours is plenty. Too often, and Telegram may block you.
 
 ## Privacy
 
-Your lists and the scraped posts are stored in your browser, on your computer.
+Your lists and the posts it loads are stored in your browser, on your computer.
 The extension only contacts `t.me` and, for pictures and videos, Telegram's file
 servers (`telesco.pe`), without your Telegram cookies. Telegram can still see
 your IP address and which channels are requested, as it would if you opened the
@@ -79,4 +82,5 @@ TRAWL is unofficial and not affiliated with Telegram.
 are ports of the Python tool, though `score.js` merges more copies of the same
 post than `score.py` does. `trends.js` is a different method
 from `trends.py`. Run the tests with
-`npm test`, and rebuild the ZIP with `./build.sh`.
+`npm test`, and rebuild the ZIPs with `./build.sh`. `store/` has what the
+Chrome Web Store listing needs.

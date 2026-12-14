@@ -48,14 +48,14 @@ button { cursor: pointer; border: 0; background: none; }
 .folders { display: flex; align-items: center; border-bottom: 1px solid var(--line); padding: 0 6px; }
 #folders { display: flex; overflow-x: auto; scrollbar-width: none; }
 .folder { display: flex; align-items: center; gap: 6px; flex: none; max-width: 180px; padding: 8px 10px 9px; color: var(--muted); font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
-.folder:hover, #tabs a:hover { color: var(--text); }
-.folder[aria-pressed="true"], #tabs a.active { color: var(--link); border-color: var(--link); }
+.folder:hover, .tabs a:hover { color: var(--text); }
+.folder[aria-pressed="true"], .tabs a.active { color: var(--link); border-color: var(--link); }
 .count { padding: 0 6px; border-radius: 9px; background: var(--field); font-size: 11px; }
 #add-list { display: grid; padding: 6px; color: var(--muted); border-radius: 8px; }
 #add-list:hover { background: var(--hover); }
 #add-list .icon { width: 18px; height: 18px; }
-#tabs { display: flex; align-self: stretch; margin: -8px 0; }
-#tabs a { display: flex; align-items: center; padding: 3px 14px 0; color: var(--muted); font-weight: 600; font-size: 15px; border-bottom: 3px solid transparent; }
+.tabs { display: flex; align-self: stretch; margin: -8px 0; }
+.tabs a { display: flex; align-items: center; gap: 6px; white-space: nowrap; padding: 3px 14px 0; color: var(--muted); font-weight: 600; font-size: 15px; border-bottom: 3px solid transparent; }
 #chats { flex: 1; overflow-y: auto; padding: 8px; }
 .chat { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; color: inherit; content-visibility: auto; contain-intrinsic-size: auto 66px; }
 .chat:hover { background: var(--hover); }
@@ -68,7 +68,10 @@ button { cursor: pointer; border: 0; background: none; }
 .chat.active { background: var(--active); }
 .chat.active .chat-text, .chat.active .chat-time { color: inherit; }
 .no-chats { padding: 12px; text-align: center; }
-.scrape-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.scrape-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.load-from { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; }
+.load-from select { flex: 1; min-width: 0; padding: 5px 8px; }
+#load-date { flex: 1 0 100%; padding: 5px 8px; border: 1px solid transparent; border-radius: 10px; background: var(--field); }
 .progress-text { flex: 1; display: flex; flex-direction: column; font-size: 13px; line-height: 1.3; }
 #keep-open { color: var(--muted); font-size: 12px; }
 #bar { position: fixed; inset: 0 0 auto; z-index: 5; width: 100%; height: 4px; appearance: none; border: 0; background: var(--line); }
@@ -102,11 +105,14 @@ h1 { font-size: 16px; font-weight: 600; line-height: 1.3; overflow: hidden; text
 #subtitle { color: var(--muted); font-size: 13px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #subtitle-below { display: none; }
 .to-chats { display: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* for screen readers */
+.group-of-panels { display: contents; }
 .back { display: flex; }
 #ignored-words { margin-left: auto; }
 .to-chats, .back, #back { color: var(--muted); }
 .toolbar { padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
 #filter { flex: 1; min-width: 150px; }
+.toolbar:has(#custom-period:not([hidden])) #filter { display: none; } /* keeps it on one row */
 #search-form { flex: 1 0 100%; }
 #search-form details { margin-top: 6px; }
 #search-form .controls { margin-top: 8px; }
@@ -223,6 +229,7 @@ audio { width: 100%; }
 .panel { background: var(--surface); border-radius: 12px; padding: 14px 16px; box-shadow: var(--bubble-shadow); }
 .panel > * + * { margin-top: 10px; }
 .welcome h2 { font-size: 20px; font-weight: 600; }
+.acronym b { color: var(--link); }
 .welcome ol { list-style: none; counter-reset: step; display: grid; gap: 10px; }
 .welcome li { counter-increment: step; position: relative; min-height: 28px; padding: 3px 0 0 40px; color: var(--muted); }
 .welcome li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--field); font-weight: 600; }

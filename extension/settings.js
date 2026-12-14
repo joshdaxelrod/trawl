@@ -5,6 +5,7 @@ const DEFAULTS = {
   lists: null, // [{ id, name, channels }]
   activeList: null,
   ignored: "",
+  loadFrom: 168, // how far back to load posts: hours, or a day as "2026-12-01"
   hours: 24,
   searchHours: 0, // 0 is everything saved
   customPeriods: [],
@@ -64,6 +65,12 @@ export function getMinChannels() {
 
 export const getPeriods = () =>
   [...new Set([...DEFAULT_PERIODS, ...get("customPeriods")])].sort((a, b) => a - b);
+
+// A chosen day starts at midnight in the reader's own time zone.
+export function getLoadSince(now = Date.now()) {
+  const from = get("loadFrom");
+  return typeof from === "string" ? new Date(`${from}T00:00`).getTime() : now - from * 3600_000;
+}
 
 export function periodLabel(hours) {
   if (!hours) return "all time";

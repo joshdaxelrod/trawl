@@ -140,7 +140,7 @@ function showTrending({ terms, recentCount, noBaseline }, period) {
     render: (t, i) => termCard(t, `#${i + 1}`),
     subtitle: `${count(terms.length, "topic")} · last ${period}`,
     empty: noBaseline
-      ? "Trending compares today with the days before, and there are no earlier posts yet. Press “Get new posts” to load them."
+      ? "Trending compares today with the days before, and there are no earlier posts yet. Set “How far back” to at least 1 week, then press “Get new posts”."
       : recentCount
         ? "Nothing stands out today on that many channels. Try lowering “Mentioned by at least … channels”."
         : emptyFeedText(),
@@ -260,14 +260,14 @@ const getHours = () => settings.get(hoursSetting());
 
 function showPeriods() {
   const hours = getHours();
-  $("hours-text").textContent = view.name === "search" ? "Posts from" : "Show the last";
   $("hours").replaceChildren(
     ...(view.name === "search" ? [new Option("all time", 0)] : []),
-    ...settings.getPeriods().map((h) => new Option(`${view.name === "search" ? "the last " : ""}${settings.periodLabel(h)}`, h)),
-    new Option("Add another…", "custom"),
+    ...settings.getPeriods().map((h) => new Option(`the last ${settings.periodLabel(h)}`, h)),
+    new Option("Other period…", "custom"),
   );
   $("hours").value = hours;
   $("custom-period").hidden = true;
+  $("hours-label").hidden = false;
   $("remove-period").hidden = !hours || settings.DEFAULT_PERIODS.includes(hours);
 }
 
@@ -275,10 +275,15 @@ function choosePeriod(hours) {
   settings.set(hoursSetting(), hours);
   clearResults();
   refresh();
+  if (hours && Date.now() - hours * 3600_000 < settings.getLoadSince() - 3600_000) {
+    showNotice("This is longer than the time frame you load. For older posts, change “How far back” and press “Get new posts”.");
+  }
 }
 
 $("hours").addEventListener("change", () => {
   if ($("hours").value === "custom") {
+    // Takes the menu's place until a period is chosen.
+    $("hours-label").hidden = $("remove-period").hidden = true;
     $("custom-period").hidden = false;
     $("custom-amount").select();
   } else {
@@ -290,9 +295,11 @@ $("custom-period").addEventListener("submit", (event) => {
   const hours = Number($("custom-amount").value) * Number($("custom-unit").value);
   settings.set("customPeriods", [...new Set([...settings.get("customPeriods"), hours])]);
   choosePeriod(hours);
-  showNotice("Press “Get new posts” if you have not loaded posts that far back yet.");
 });
-$("custom-cancel").addEventListener("click", showPeriods);
+$("custom-cancel").addEventListener("click", () => {
+  showPeriods();
+  $("hours").focus();
+});
 $("remove-period").addEventListener("click", () => {
   const removed = getHours();
   settings.set("customPeriods", settings.get("customPeriods").filter((h) => h !== removed));

@@ -18,7 +18,7 @@ function open() {
         db.createObjectStore("status", { keyPath: "channel" });
       } else if (oldVersion < 3) {
         // Earlier versions saved replies with the wrong text and no media.
-        // Forgetting what was scraped makes the next scrape redo the past week.
+        // Forgetting what was scraped makes the next scrape redo the whole time frame.
         request.transaction.objectStore("status").clear();
       }
     };

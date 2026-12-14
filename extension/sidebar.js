@@ -61,8 +61,8 @@ export async function showChats() {
 
 export function markActive() {
   const current = (location.hash || "#trending").replace(/^#(trending\/.*|words)$/, "#trending");
-  for (const link of document.querySelectorAll("#chats .chat, .rail a, #tabs a")) {
-    const active = link.hash === current;
+  for (const link of document.querySelectorAll("#chats .chat, .rail a, .tabs a")) {
+    const active = link.hash === current || (link.id === "rail-channels" && current === "#suggested");
     link.classList.toggle("active", active);
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");

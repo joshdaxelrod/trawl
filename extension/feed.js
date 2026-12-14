@@ -11,10 +11,10 @@ import { showWords } from "./words.js";
 import { formatAgo } from "./trends.js";
 
 const HOUR = 3600_000;
-const MIN_HISTORY_HOURS = 168;
+const LOAD_PERIODS = [[24, "1 day"], [72, "3 days"], [168, "1 week"], [336, "2 weeks"], [720, "30 days"], [2160, "90 days"]];
 const FEEDS = ["trending", "popular", "random", "spotlight"];
 const POST_PAGES = [...FEEDS, "search", "channel"];
-const OTHER_PAGES = ["channels", "words", "settings"];
+const OTHER_PAGES = ["channels", "suggested", "words", "settings"];
 
 // Every page in the browser's history gets a number, to find its place again.
 const places = new Map();
@@ -38,24 +38,26 @@ function showPage(place) {
   document.body.classList.toggle("open", Boolean(location.hash)); // narrow windows show one side
   markActive();
   $("feed-view").hidden = !POST_PAGES.includes(name);
-  $("channels-view").hidden = name !== "channels";
+  $("channels-view").hidden = !["channels", "suggested"].includes(name);
+  $("list-page").hidden = name !== "channels";
+  $("suggested-page").hidden = name !== "suggested";
   $("words-view").hidden = name !== "words";
   $("settings-view").hidden = name !== "settings";
   if (FEEDS.includes(name)) $("rail-feeds").href = `#${name}`; // return to the last feed
   document.title = `${name === "words" ? "Ignored words" : name[0].toUpperCase() + name.slice(1)} — TRAWL`;
-  if (name === "channels") showChannels();
+  if (name === "channels" || name === "suggested") showChannels();
   else if (name === "words") showWords();
   else if (name === "settings") showSettings();
   else showFeed(name, term && decodeURIComponent(term), place);
 }
 
-// How far back to scrape each channel: the chosen period, and at least the week
-// that Trending compares against. Once that is saved, only what is new, going
-// back at least a day so that view counts stay current.
+// How far back to scrape each channel: to the start of the chosen time frame. Once
+// that is saved, only what is new, going back at least a day (if the time frame
+// does) so that view counts stay current.
 async function planScrape() {
   const statuses = await getStatuses();
   const now = Date.now();
-  const needed = now - Math.max(settings.get("hours"), MIN_HISTORY_HOURS) * HOUR;
+  const needed = settings.getLoadSince(now);
   const previous = (handle) => {
     const status = statuses.get(handle);
     return status?.found ? status : null;
@@ -90,6 +92,34 @@ async function planScrape() {
   };
 }
 
+// A local day as the date box wants it: 2026-12-01.
+function toDay(time) {
+  const d = new Date(time);
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+}
+
+function showLoadFrom() {
+  const from = settings.get("loadFrom");
+  const isDay = typeof from === "string";
+  $("load-from").replaceChildren(...LOAD_PERIODS.map(([hours, label]) => new Option(label, hours)), new Option("Since a date…", "date"));
+  $("load-from").value = isDay ? "date" : from;
+  $("load-date").hidden = !isDay;
+  $("load-date").max = toDay(Date.now());
+  if (isDay) $("load-date").value = from;
+}
+$("load-from").addEventListener("change", () => {
+  const { value } = $("load-from");
+  settings.set("loadFrom", value === "date" ? toDay(settings.getLoadSince()) : Number(value));
+  showLoadFrom();
+  if (value === "date") $("load-date").focus();
+});
+$("load-date").addEventListener("change", () => {
+  // Half-typed years and days to come are not saved.
+  if ($("load-date").value && $("load-date").checkValidity()) settings.set("loadFrom", $("load-date").value);
+});
+$("load-date").addEventListener("blur", showLoadFrom);
+showLoadFrom();
+
 let controller = null;
 
 // When most of this list was last loaded, so that a run stopped early does not count.
@@ -120,7 +150,7 @@ async function scrape() {
   const { signal } = controller;
   showNotice("");
   $("stop").hidden = false;
-  $("scrape").disabled = true;
+  $("scrape").disabled = $("load-from").disabled = $("load-date").disabled = true;
   showProgress("Starting…");
   showWelcome();
   const firstTime = !$("welcome").hidden;
@@ -149,7 +179,7 @@ async function scrape() {
     showNotice(`Loading stopped because of an error: ${error.message}`);
   } finally {
     $("stop").hidden = $("bar").hidden = $("keep-open").hidden = true;
-    $("scrape").disabled = false;
+    $("scrape").disabled = $("load-from").disabled = $("load-date").disabled = false;
     clearResults();
     await showChats();
     showUpdated();
@@ -188,10 +218,10 @@ window.addEventListener("beforeunload", (event) => {
 });
 
 // Updates that change how posts are read forget what was loaded, so that the
-// next time loads the past week again.
+// next time loads the whole time frame again.
 async function suggestReload() {
   if ((await getStatuses()).size || !(await run("audit", { channels: [] })).total) return;
-  showNotice("TRAWL was updated. Click “Get new posts” once to load the past week again, with names, pictures and links.");
+  showNotice("TRAWL was updated. Click “Get new posts” once to load your posts again, with names, pictures and links.");
 }
 
 await showLists(); // first, because posts need the channels' names and pictures

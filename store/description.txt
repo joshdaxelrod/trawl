@@ -1,0 +1,21 @@
+Catch up on the public Telegram channels you follow without opening them one by one.
+
+Paste in the channels you want to read, choose how far back to go, and click "Get new posts".
+
+• Trending: names and topics that more of your channels mention today than usual
+• Popular: the most-viewed posts, with copies shown once
+• Random and Spotlight: a mix of posts, and each channel's own best
+• Search: look through every post you have loaded, oldest first
+• Suggested: channels that yours often forward posts from
+• Several lists, for different topics
+• Download results as a CSV file
+
+HOW IT WORKS
+TRAWL loads the public web pages of the channels you add, the same ones anyone can open in a browser, and only when you click the button. The posts are saved in your browser, on your computer. There is no tracking, no advertising and no server collecting your data. Private channels, groups and chats do not work.
+
+GOOD TO KNOW
+• Trending recognises Latin letters only. Everything else works in any script.
+• Trending needs at least a week of posts and several channels.
+• Only posts that are still publicly available can be loaded.
+
+TRAWL is an unofficial, independent project. It is not affiliated with, endorsed by or sponsored by Telegram.

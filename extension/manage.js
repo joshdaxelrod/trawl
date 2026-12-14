@@ -116,6 +116,7 @@ async function showAudit() {
 }
 
 const EMAIL = "joshdaxelrod@gmail.com";
+$("version").textContent = chrome.runtime.getManifest().version;
 $("email").textContent = EMAIL;
 $("email").href = `mailto:${EMAIL}?subject=${encodeURIComponent(`TRAWL ${chrome.runtime.getManifest().version}: feature request`)}`;
 
@@ -128,6 +129,8 @@ async function showCandidates() {
     minSources: Number($("min-sources").value) || 1,
   });
   $("add-all").disabled = !candidates.length;
+  $("suggested-count").hidden = !candidates.length;
+  $("suggested-count").textContent = candidates.length.toLocaleString("en");
   $("candidates").replaceChildren(...(candidates.length
     ? candidates.slice(0, 100).map((c) => el("div", { className: "row" },
       el("div", {}, el("a", { className: "candidate", text: `@${c.handle}`, href: `https://t.me/${c.handle}` }), el("p", {
