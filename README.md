@@ -36,8 +36,8 @@ and keeps your data secure.
 
 But, crucially: this tool is only as effective as the channels you give
 it to look at. So spend some time developing a good list of channels
-you'd like to monitor — more tips on how to do that in
-[Finding channels to monitor](#finding-channels-to-monitor).
+you'd like to monitor — more tips on how to do that
+[below](#finding-channels-to-monitor).
 
 Happy monitoring!
 
@@ -81,13 +81,17 @@ English) works on TRAWL's pages the same as on any other website.
 This tool is only as good as the list you give it — it doesn't discover
 anything on its own, it just watches the channels you already know about.
 For this tool to be helpful, you'll need to spend a couple hours
-developing a good dataset. A few ways I actually build that list:
+developing a good dataset.
 
-- **Follow the forwards.** Telegram shows the original source on any
-  forwarded message, so once you've loaded a channel, the **Suggested**
-  tab under Channels lists the channels your list forwards from most —
-  usually the fastest way to map out a wider network from channels you
-  already monitor.
+The most useful way to build that dataset is to snowball, and TRAWL helps
+you do it. Telegram shows the original source on any forwarded message, so
+once you've loaded a few channels, the **Suggested** tab under Channels lists
+the channels your list forwards from most. Add the relevant ones, load their
+posts, and check Suggested again. A handful of starting channels quickly
+maps out a wider network.
+
+A few other ways I build that list:
+
 - **Search Telegram itself.** Telegram's in-app search can surface
   channels by keyword or topic. Personally, I dislike Telegram search and
   find it hard to find channel names this way.
@@ -112,9 +116,6 @@ Being upfront about what this can't do:
   group or chat, so there's nothing to load.
 - **Search is literal.** It matches exact text, not variant spellings,
   typos, or paraphrases.
-- **View counts aren't a verified fact.** They're the only reach signal
-  public pages show, and they can be inflated. Treat "Popular" as a
-  starting point for your own judgment, not a finding in itself.
 - **Trending doesn't work on non-Latin scripts.** It was tested on German
   and English channels and only recognises Latin letters, so it stays
   empty for Russian or Arabic posts, for example. Popular, Random, and
@@ -123,12 +124,9 @@ Being upfront about what this can't do:
   at least the past week if you use it.
 - **Photos and videos are shown from Telegram's servers, not saved.** If a
   channel deletes a post, its text stays in TRAWL but its pictures may be gone.
-- **Going back months is slow** with many channels, and very busy channels
-  may stop before the date you chose. TRAWL tells you which ones.
 - **Go easy on Telegram.** Getting new posts every few hours is usually
   plenty; once a minute is not. Too often, and Telegram may start
   refusing your requests.
-- Times are in your own time zone. Point at one to see UTC. Downloads use UTC.
 
 ## Privacy
 
