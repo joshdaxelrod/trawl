@@ -157,7 +157,7 @@ listing needs.
 
 MIT — see [LICENSE](LICENSE).
 
-Disclaimer: built with AI assistance (Claude), reviewed and tested by me.
+Disclaimer: built with AI assistance (Claude Opus 5.5), reviewed and tested by me.
 
 ## About
 
