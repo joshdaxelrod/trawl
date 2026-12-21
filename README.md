@@ -69,6 +69,11 @@ The **Guide** button walks you through all of this in the extension itself.
 4. **Search** looks through every post you have saved, oldest first, to see
    where something started.
 
+Click a channel's name for its info: description, subscribers and more.
+
+The box button next to a post archives it on **archive.ph** in a new tab. Copy the
+archived link from there. Archived pages are public.
+
 To drop a word from Trending, click **Ignore** under it. **Ignored words**, on the
 Trending page, has the whole list, where you can add words or take them off again.
 
@@ -134,7 +139,8 @@ Your lists and the posts it loads are stored in your browser, on your computer.
 The extension only contacts `t.me` and, for pictures and videos, Telegram's file
 servers (`telesco.pe`), without your Telegram cookies. Telegram can still see
 your IP address and which channels are requested, as it would if you opened the
-pages yourself. Removing the extension deletes everything it saved.
+pages yourself. If you archive a post, its link is sent to `archive.ph`.
+Removing the extension deletes everything it saved.
 Full [privacy policy](store/privacy-policy.md).
 
 TRAWL is unofficial and not affiliated with Telegram.

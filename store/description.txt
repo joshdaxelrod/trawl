@@ -7,6 +7,7 @@ Paste in the channels you want to read, choose how far back to go, and click "Ge
 • Random and Spotlight: a mix of posts, and each channel's own best
 • Search: look through every post you have loaded, oldest first
 • Suggested: channels that yours often forward posts from
+• Archive a post on archive.ph with one click
 • Several lists, for different topics
 • Download results as a CSV file
 

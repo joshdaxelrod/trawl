@@ -23,6 +23,7 @@
   <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
   <symbol id="icon-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="icon-external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></symbol>
+  <symbol id="icon-archive" viewBox="0 0 24 24"><path d="M4 5h16v4H4zM5.500 9v10h13V9M10 13h4"/></symbol>
   <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
   <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
   <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
@@ -238,6 +239,10 @@
   <div class="controls"><button type="button" id="guide-close">Close</button><button type="button" id="guide-back">Back</button><button type="button" id="guide-next" class="primary">Next</button></div>
 </section>
 
+<dialog id="profile" aria-label="Channel info">
+  <button type="button" id="profile-close" aria-label="Close" title="Close">×</button>
+  <div id="profile-body"></div>
+</dialog>
 <dialog id="photo-dialog" aria-label="Photo"><img id="photo" alt="" referrerpolicy="no-referrer"></dialog>
 </body>
 </html>

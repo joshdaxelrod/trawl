@@ -20,6 +20,7 @@ Copy each part into the matching box in the developer dashboard.
 > • Random and Spotlight: a mix of posts, and each channel's own best
 > • Search: look through every post you have loaded, oldest first
 > • Suggested: channels that yours often forward posts from
+> • Archive a post on archive.ph with one click
 > • Several lists, for different topics
 > • Download results as a CSV file
 >
@@ -47,7 +48,7 @@ Copy each part into the matching box in the developer dashboard.
 
 **Why it needs host access to https://t.me/*:**
 
-> t.me is where public Telegram channels publish their web pages. The extension requests the pages of the channels the user has added, when the user clicks "Get new posts", and re-requests a single post if its picture link has expired. It is the only host requested. Cookies are not sent with these requests, and the extension does not run on or change any page the user visits.
+> t.me is where public Telegram channels publish their web pages. The extension requests the pages of the channels the user has added, when the user clicks "Get new posts" or a channel's name to see its info, and re-requests a single post if its picture link has expired. It is the only host requested. Cookies are not sent with these requests, and the extension does not run on or change any page the user visits.
 
 **Remote code:** No. All code is in the package.
 

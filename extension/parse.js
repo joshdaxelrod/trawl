@@ -152,6 +152,24 @@ export function parsePage(html, handle) {
   };
 }
 
+// A channel's details, or null if they would not load. Nothing is saved.
+export async function loadProfile(handle) {
+  try {
+    const response = await fetch(`https://t.me/s/${handle}`, { credentials: "omit", signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) return null;
+    const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+    const title = content(doc.querySelector(".tgme_channel_info_header_title"));
+    return title && {
+      title,
+      verified: Boolean(doc.querySelector(".tgme_channel_info_header_labels .verified-icon")),
+      counts: [...doc.querySelectorAll(".tgme_channel_info_counter")].map((el) => content(el).replace(/\s+/g, " ")),
+      about: readParts(doc.querySelector(".tgme_channel_info_description")),
+    };
+  } catch {
+    return null;
+  }
+}
+
 const requests = new Map();
 
 // Media links stop working after a while; this gets the post again.

@@ -4,6 +4,7 @@ import { downloadCsv } from "./csv.js";
 import { ignoreTerm } from "./words.js";
 import { $, avatar, colorClass, el, icon, infoOf, run, showNotice, titleOf } from "./dom.js";
 import { offsetLabel } from "./search.js";
+import { profileButton } from "./profile.js";
 import * as settings from "./settings.js";
 import { formatAgo, TRENDING_HOURS } from "./trends.js";
 
@@ -163,7 +164,7 @@ export async function showFeed(name, term, place = null) {
   $("tabs").hidden = !isFeed || Boolean(term);
   $("picture").hidden = $("title").hidden = isFeed && !term;
   $("per-channel-label").hidden = name !== "spotlight";
-  $("title").textContent = handle ? titleOf(handle) : name[0].toUpperCase() + name.slice(1);
+  $("title").replaceChildren(handle ? profileButton(handle) : name[0].toUpperCase() + name.slice(1));
   $("picture").replaceChildren(handle ? avatar(handle) : el("span", { className: `avatar icon-${name}` }, icon(name)));
   $("period").hidden = Boolean(handle);
   $("open-channel").hidden = !handle;

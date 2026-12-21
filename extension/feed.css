@@ -102,6 +102,7 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .topbar .button, .topbar button { display: inline-flex; align-items: center; gap: 6px; flex: none; }
 .topbar .button .icon, .topbar button .icon { display: none; width: 20px; height: 20px; }
 h1 { font-size: 16px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar #title .name { display: block; max-width: 100%; padding: 0; background: none; color: inherit; white-space: nowrap; }
 #subtitle { color: var(--muted); font-size: 13px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #subtitle-below { display: none; }
 .to-chats { display: none; }
@@ -282,6 +283,18 @@ button:disabled { opacity: .5; cursor: default; }
 #photo-dialog { margin: auto; border: 0; background: none; max-width: 96vw; max-height: 96vh; cursor: zoom-out; }
 #photo-dialog::backdrop { background: rgba(0, 0, 0, .85); }
 #photo { display: block; max-width: 96vw; max-height: 94vh; }
+
+/* A channel's details */
+#profile { margin: auto; width: min(380px, calc(100vw - 24px)); max-height: 80vh; overflow-y: auto; border: 0; border-radius: 12px; background: var(--surface); color: var(--text); }
+#profile::backdrop { background: rgba(0, 0, 0, .5); }
+#profile-body { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 20px 20px; text-align: center; }
+#profile-body .avatar { width: 88px; height: 88px; font-size: 34px; }
+#profile-body h2 { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+#profile-body .verified { color: var(--link); }
+#profile-body .text { align-self: stretch; margin: 6px 0; text-align: start; }
+#profile-body .button { padding: 6px 13px; border-radius: 10px; font-weight: 600; background: color-mix(in srgb, var(--link) 12%, var(--surface)); }
+#profile-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 22px; line-height: 1; }
+#profile-close:hover { background: var(--hover); }
 
 /* The guide */
 #guide { position: fixed; z-index: 10; width: min(360px, calc(100vw - 24px)); padding: 14px 16px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 8px 30px rgba(0, 0, 0, .25); }

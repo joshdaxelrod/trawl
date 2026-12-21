@@ -2,9 +2,12 @@
 import { saveMessages } from "./db.js";
 import { $, avatar, colorClass, el, icon, infoOf, titleOf } from "./dom.js";
 import { PARSER_VERSION, reloadPost } from "./parse.js";
+import { partNodes, profileButton } from "./profile.js";
 import * as settings from "./settings.js";
 
 export const postUrl = (post) => `https://t.me/${post.channel}/${post.messageId}`;
+// Opens archive.ph, which saves the post or shows the copy it already has.
+export const archiveUrl = (post) => `https://archive.ph/?run=1&url=${encodeURIComponent(postUrl(post))}`;
 export const formatUtc = (date) => `${new Date(date).toISOString().slice(0, 16).replace("T", " ")} UTC`;
 const clock = (date) => new Date(date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 export const formatDay = (date) => new Date(date).toLocaleDateString("en", { day: "numeric", month: "long" });
@@ -21,8 +24,7 @@ const lineCount = (text) => text.split("\n").reduce((sum, line) => sum + Math.ma
 
 function textNode(post) {
   const parts = post.parts ?? [{ text: post.text }];
-  const text = el("div", { className: "text" }, ...parts.map(({ text, href, styles = [] }) =>
-    (href || styles.length ? el(href ? "a" : "span", { text, href, className: styles.join(" ") }) : text)));
+  const text = el("div", { className: "text" }, ...partNodes(parts));
   if (settings.get("view") === "full" || lineCount(post.text) <= LONG_POST) return [text];
   text.classList.add("clamped");
   const toggle = el("button", {
@@ -241,19 +243,23 @@ export function compactRow(post, options = {}) {
   return message;
 }
 
+function sideButton(name, label, href) {
+  const button = el("a", { className: "side-button", href }, icon(name));
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  return button;
+}
+
 // `tag` is the small note at the top right, such as "#1" or "+2.5h".
 export function bubble(post, options = {}) {
   const { tag = "", inChannel = false } = options;
   const { channel } = post;
   const time = el("time", { text: inChannel ? clock(post.date) : `${formatDay(post.date)}, ${clock(post.date)}` });
   time.title = formatUtc(post.date);
-  const open = el("a", { className: "side-button", href: postUrl(post) }, icon("external"));
-  open.title = "Open in Telegram";
-  open.setAttribute("aria-label", "Open in Telegram");
 
   const body = el("div", { className: "bubble" },
     el("div", { className: "bubble-head" },
-      el("a", { className: `name ${colorClass(channel)}`, text: titleOf(channel), href: `#channel/${channel}` }),
+      profileButton(channel, colorClass(channel)),
       ...(infoOf(channel).title ? [el("span", { className: "handle", text: `@${channel}` })] : []),
       el("span", { className: "tag", text: tag })));
   if (post.isForward) {
@@ -286,8 +292,9 @@ export function bubble(post, options = {}) {
     link.setAttribute("aria-label", titleOf(channel));
     row.append(link);
   }
-  const side = el("div", { className: "side" });
-  side.append(open);
+  const side = el("div", { className: "side" },
+    sideButton("archive", "Archive on archive.ph (public)", archiveUrl(post)),
+    sideButton("external", "Open in Telegram", postUrl(post)));
   row.append(body, side);
   refreshIfOutdated(post, row, () => bubble(post, options));
   return row;
