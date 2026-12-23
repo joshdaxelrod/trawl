@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TRAWL",
   "short_name": "TRAWL",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "TRAWL: Telegram Reader And WatchList. Follow public channels in one feed, with trends and search. Unofficial, no account needed.",
   "icons": {
     "16": "icons/icon-16.png",

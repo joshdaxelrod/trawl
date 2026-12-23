@@ -4,7 +4,7 @@
 import { $, el, showNotice } from "./dom.js";
 import { clearResults } from "./feeds.js";
 import * as settings from "./settings.js";
-import { STOPWORDS } from "./trends.js";
+import { BUILT_IN } from "./stopwords.js";
 
 const words = () =>
   settings.get("stopwords").split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#"));
@@ -19,10 +19,10 @@ function remove(word) {
 }
 
 function withUndo(change, message, onChange) {
-  const before = settings.get("stopwords");
+  const before = ["stopwords", "removedWords"].map((name) => [name, settings.get(name)]);
   change();
   showNotice(message, () => {
-    settings.set("stopwords", before);
+    for (const [name, value] of before) settings.set(name, value);
     onChange();
   });
   onChange();
@@ -32,21 +32,59 @@ export function ignoreTerm(term, onChange) {
   withUndo(() => add(term), `Trending now ignores “${term}”. The story may still show up under another word.`, onChange);
 }
 
+function wordChip(word, onRemove) {
+  const chip = el("button", { text: `${word} ✕`, onClick: () => withUndo(onRemove, `Trending no longer ignores “${word}”.`, wordsChanged) });
+  chip.title = "Remove";
+  return chip;
+}
+
+// One foldable list per ticked language, left open and scrolled as it was.
+function showBuiltInLists() {
+  const languages = settings.get("wordLanguages");
+  const removed = new Set(settings.get("removedWords"));
+  const open = new Map([...document.querySelectorAll("#built-in-words details[open]")]
+    .map((d) => [d.dataset.language, d.querySelector(".chips").scrollTop]));
+  $("built-in-words").replaceChildren(...Object.entries(BUILT_IN).filter(([code]) => languages.includes(code)).map(([code, { name, words: all }]) => {
+    const left = all.filter((word) => !removed.has(word));
+    const list = el("details", {}, el("summary", { text: `${name} (${left.length})` }),
+      el("div", { className: "chips" }, ...left.map((word) =>
+        wordChip(word, () => settings.set("removedWords", [...settings.get("removedWords"), word])))));
+    list.dataset.language = code;
+    list.open = open.has(code);
+    return list;
+  }));
+  for (const [code, top] of open) {
+    const chips = document.querySelector(`#built-in-words [data-language="${code}"] .chips`);
+    if (chips) chips.scrollTop = top;
+  }
+}
+
+$("word-languages").append(...Object.entries(BUILT_IN).map(([code, { name }]) => {
+  const box = el("input");
+  box.type = "checkbox";
+  box.checked = settings.get("wordLanguages").includes(code);
+  box.addEventListener("change", () => {
+    const others = settings.get("wordLanguages").filter((c) => c !== code);
+    settings.set("wordLanguages", box.checked ? [...others, code] : others);
+    clearResults();
+    showBuiltInLists();
+  });
+  return el("label", {}, box, ` ${name}`);
+}));
+$("restore-words").addEventListener("click", () =>
+  withUndo(() => settings.set("removedWords", []), "All built-in words are back.", wordsChanged));
+
 export function showWords() {
   const own = words();
+  const { length } = settings.get("removedWords");
+  $("restore-words").hidden = !length;
+  $("restore-words").textContent = `Put back ${length} removed word${length === 1 ? "" : "s"}`;
+  showBuiltInLists();
   $("copy-words").hidden = !own.length;
   $("own-words").replaceChildren(...(own.length
-    ? own.map((word) => {
-      const chip = el("button", {
-        text: `${word} ✕`,
-        onClick: () => withUndo(() => remove(word), `Trending no longer ignores “${word}”.`, wordsChanged),
-      });
-      chip.title = "Remove";
-      return chip;
-    })
+    ? own.map((word) => wordChip(word, () => remove(word)))
     : [el("p", { className: "hint", text: "You have not added any words yet." })]));
 }
-$("built-in-words").textContent = STOPWORDS.join(", ");
 
 function wordsChanged() {
   clearResults();

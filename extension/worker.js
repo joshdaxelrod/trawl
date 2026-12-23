@@ -18,8 +18,8 @@ async function postsFrom(channels, hours) {
 }
 
 const tasks = {
-  async trending({ channels, minChannels, stopwords }) {
-    return getTrending(await postsFrom(channels, BASELINE_HOURS), { minChannels, stopwords: parseStopwords(stopwords) });
+  async trending({ channels, minChannels, stopwords, wordLists }) {
+    return getTrending(await postsFrom(channels, BASELINE_HOURS), { minChannels, stopwords: parseStopwords(stopwords, wordLists) });
   },
   async popular({ channels, hours }) {
     return getTopMessages(await postsFrom(channels, Math.max(hours, SIGNATURE_LOOKBACK_HOURS)), { hours });

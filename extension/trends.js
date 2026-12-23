@@ -1,18 +1,6 @@
 // Names, nouns and phrases that far more channels mention than on a usual day.
 import { linesOf } from "./score.js";
-
-// Common English filler words. People add more under Ignored words.
-export const STOPWORDS = `
-  a about according again against all also although always an and another are at be
-  because been being but by can channel click com could day days did do does during even
-  first follow for from had has have he her here his hour hours how however http https in
-  into is it its just last many may might minute minutes month months more much must
-  national never new no nor not nothing now of off often on only or other our out over
-  said say says shall share she should since so some sometimes subscribe telegram than
-  that the their them then there these they this those through time to today tomorrow
-  under until up us very was we week weeks were what when where which who whom why will
-  with without would www year years yesterday you your
-`.trim().split(/\s+/);
+import { BUILT_IN } from "./stopwords.js";
 
 const HOUR = 3600_000;
 export const TRENDING_HOURS = 24;
@@ -37,9 +25,12 @@ const isEverywhere = (count, postCount) => count > Math.max(postCount * EVERYWHE
 const TOKEN_RE = /[A-Za-zÀ-ÖØ-öø-ÿ]{3,}/g;
 
 // One word (or word pair) per line, "#" for notes: the same format as stopwords.local.txt.
-export function parseStopwords(text) {
+// `languages` are the built-in lists to use, `removed` the words taken off them.
+export function parseStopwords(text, { languages = ["en"], removed = [] } = {}) {
+  const off = new Set(removed);
+  const builtIn = languages.flatMap((code) => BUILT_IN[code]?.words ?? []).filter((word) => !off.has(word));
   const own = text.split(/\r?\n/).map((line) => line.trim().toLowerCase());
-  return new Set([...STOPWORDS, ...own.filter((line) => line && !line.startsWith("#"))]);
+  return new Set([...builtIn, ...own.filter((line) => line && !line.startsWith("#"))]);
 }
 
 // Single words and word pairs in a post, each once, so a repetitive post

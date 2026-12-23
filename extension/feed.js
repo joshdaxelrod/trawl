@@ -139,7 +139,7 @@ function showProgress(text, done = 0, total = 1) {
 }
 
 async function scrape() {
-  const { channels } = settings.getActiveList();
+  const { name, channels } = settings.getActiveList();
   if (!channels.length) {
     location.hash = "channels";
     showNotice("This list has no channels yet. Add some first.");
@@ -163,7 +163,9 @@ async function scrape() {
       save: saveMessages,
       signal,
       onProgress: (done, total) => {
-        showProgress(`${done} of ${total} channels loaded`, done, total);
+        // With several lists, say which one: you can look at another meanwhile.
+        const which = settings.getLists().length > 1 ? `${name}: ` : "";
+        showProgress(`${which}${done} of ${total} channels loaded`, done, total);
       },
     });
     stopped = signal.aborted ? `Stopped after ${result.done} channels` : "";

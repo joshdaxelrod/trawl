@@ -91,10 +91,25 @@ test("candidates skip known and ignored channels and rank by sources", () => {
     ["a", "Bad"], ["b", "Bad"], ["a", "Once"]].map(([channel, forwardedFrom]) => ({ channel, forwardedFrom }));
   const found = findCandidates(forwards, { channels: ["a", "B", "c", "known"], ignored: ["bad"] });
   assert.deepEqual(found.map((c) => [c.handle, c.sources.length]), [["New2", 3], ["New1", 2]]);
+  for (const ignored of ["@New2", "t.me/new2", "https://t.me/s/New2/15"]) {
+    assert.deepEqual(findCandidates(forwards, { channels: ["a", "b", "c", "known", "bad"], ignored: [ignored] }).map((c) => c.handle), ["New1"]);
+  }
   assert.deepEqual(findCandidates(forwards, { channels: ["c"], minSources: 1 }).map((c) => c.handle), ["New2"]); // not from other lists
 });
 
 test("CSV quotes text and defuses formulas only", () => {
   assert.equal(toCsv(["a", "b"], [['say "hi",\nok', -5], ["=1+1", "- a list item"], ["@news hello", "+SUM(A1)"]]),
     'a,b\r\n"say ""hi"",\nok",-5\r\n\'=1+1,- a list item\r\n@news hello,\'+SUM(A1)\r\n');
+});
+
+test("built-in words follow the ticked languages, minus the removed ones", () => {
+  const words = parseStopwords("breaking", { languages: ["en", "de"], removed: ["national", "über"] });
+  assert.deepEqual(["the", "nicht", "breaking", "national", "über", "avec"].map((w) => words.has(w)), [true, true, true, false, false, false]);
+  assert.ok(parseStopwords("national", { removed: ["national"] }).has("national")); // own words win
+  assert.equal(parseStopwords("", { languages: [] }).size, 0);
+});
+
+test("built-in words leave out news words of other languages", () => {
+  const words = parseStopwords("", { languages: ["en", "de", "fr", "es", "it"] });
+  assert.deepEqual(["war", "state", "estado", "contra", "embargo", "stato", "haya", "ore", "kurz"].filter((w) => words.has(w)), []);
 });

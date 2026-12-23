@@ -8,11 +8,14 @@ let chats = [];
 export function showFolders(onChoose) {
   const active = settings.getActiveList().id;
   $("folders").replaceChildren(...settings.getLists().map((list) => {
-    const button = el("button", { className: "folder", text: list.name, onClick: () => onChoose(list.id) },
+    const button = el("button", { className: "folder", onClick: () => onChoose(list.id) },
+      el("span", { className: "folder-name", text: list.name }),
       el("span", { className: "count", text: String(list.channels.length) }));
     button.setAttribute("aria-pressed", String(list.id === active));
+    button.title = list.name;
     return button;
   }));
+  $("folders").querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
 }
 
 function chatTime(date) {
@@ -74,3 +77,40 @@ $("side-search").addEventListener("submit", (event) => {
   document.querySelector("#chats .chat")?.click(); // Enter opens the first match
 });
 $("side-query").addEventListener("input", draw);
+
+// The edge of the sidebar can be dragged, or moved with the arrow keys.
+const resizer = $("resizer");
+const widest = () => Math.max(240, Math.floor(innerWidth / 2)); // as in feed.css
+const currentWidth = () => Math.round(resizer.parentElement.getBoundingClientRect().width);
+function setWidth(width) {
+  if (width === null) document.body.style.removeProperty("--sidebar");
+  else document.body.style.setProperty("--sidebar", `${Math.round(Math.max(240, Math.min(width, widest())))}px`);
+  resizer.setAttribute("aria-valuemax", widest());
+  resizer.setAttribute("aria-valuenow", currentWidth());
+}
+function saveWidth(width) {
+  setWidth(width);
+  settings.set("sidebarWidth", width === null ? null : currentWidth());
+}
+resizer.addEventListener("pointerdown", (event) => {
+  if (event.button) return;
+  event.preventDefault();
+  const offset = currentWidth() - event.clientX;
+  const move = (e) => setWidth(e.clientX + offset);
+  resizer.setPointerCapture(event.pointerId);
+  resizer.classList.add("dragging");
+  resizer.addEventListener("pointermove", move);
+  resizer.addEventListener("lostpointercapture", () => {
+    resizer.removeEventListener("pointermove", move);
+    resizer.classList.remove("dragging");
+    saveWidth(currentWidth());
+  }, { once: true });
+});
+resizer.addEventListener("dblclick", () => saveWidth(null));
+resizer.addEventListener("keydown", (event) => {
+  const change = { ArrowLeft: -20, ArrowRight: 20 }[event.key];
+  if (!change) return;
+  event.preventDefault();
+  saveWidth(currentWidth() + change);
+});
+setWidth(settings.get("sidebarWidth"));

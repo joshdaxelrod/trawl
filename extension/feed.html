@@ -50,6 +50,7 @@
     <button type="button" id="stop" hidden>Stop</button>
     <button type="button" id="scrape" class="primary" title="Loads what your channels have posted since last time">Get new posts</button>
   </div>
+  <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="Width of the channel list" aria-valuemin="240" tabindex="0" title="Drag to resize, double-click to reset"></div>
 </aside>
 
 <div class="pane">
@@ -198,10 +199,13 @@
     <p class="hint">Paste a list to add several at once, one per line.</p>
     <div class="list-head"><h4>Your words</h4><button type="button" id="copy-words">Copy list</button></div>
     <div class="chips" id="own-words"></div>
-    <details>
-      <summary>Built-in English words</summary>
-      <p class="hint" id="built-in-words"></p>
-    </details>
+  </section>
+  <section class="panel">
+    <h3>Built-in words</h3>
+    <p class="hint">Common words of each language. Tick the ones your channels use. Click a word to take it off.</p>
+    <div class="controls" id="word-languages"></div>
+    <div id="built-in-words"></div>
+    <button type="button" id="restore-words" hidden></button>
   </section>
   </div></div>
 </main>

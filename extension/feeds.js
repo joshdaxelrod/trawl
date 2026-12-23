@@ -198,6 +198,7 @@ export async function showFeed(name, term, place = null) {
     results.set(key, run(name, {
       channels: settings.getActiveList().channels,
       stopwords: settings.get("stopwords"),
+      wordLists: { languages: settings.get("wordLanguages"), removed: settings.get("removedWords") },
       minChannels: settings.getMinChannels(),
       perChannel: settings.get("perChannel"),
       hours,

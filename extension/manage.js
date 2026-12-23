@@ -6,7 +6,7 @@ import { $, confirmClick, el, run, showNotice, titleOf } from "./dom.js";
 import { clearResults } from "./feeds.js";
 import * as settings from "./settings.js";
 
-const lines = (text) => text.split(/\s+/).filter(Boolean);
+const lines = (text) => text.split(/[\s,;]+/).filter(Boolean);
 const countLabel = (n) => `${n.toLocaleString("en")} channel${n === 1 ? "" : "s"}`;
 const names = (handles) => handles.map((h) => `@${h}`).join(", ");
 
@@ -154,9 +154,11 @@ const addChannels = (handles) => changeChannels((all) => [...all, ...handles],
   `Added ${handles.length === 1 ? names(handles) : countLabel(handles.length)}. Click “Get new posts” to load their posts.`);
 $("add-all").addEventListener("click", () => addChannels(candidates.slice(0, 100).map((c) => c.handle)));
 $("min-sources").addEventListener("change", showCandidates);
-$("ignored").addEventListener("change", () => {
+let ignoredTimer;
+$("ignored").addEventListener("input", () => {
   settings.set("ignored", $("ignored").value);
-  showCandidates();
+  clearTimeout(ignoredTimer);
+  ignoredTimer = setTimeout(showCandidates, 300);
 });
 
 export async function showSettings() {

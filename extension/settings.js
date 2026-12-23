@@ -12,9 +12,12 @@ const DEFAULTS = {
   minChannels: null, // null picks one that suits the length of the list
   perChannel: 1,
   stopwords: "",
+  wordLanguages: ["en"], // the built-in lists that are on, see stopwords.js
+  removedWords: [], // taken off the built-in lists
   showMedia: true,
   view: "medium", // or "short" or "full"
   guideSeen: false,
+  sidebarWidth: null, // in pixels, null is the usual width
 };
 
 export function get(name) {
